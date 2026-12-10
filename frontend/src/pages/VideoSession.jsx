@@ -27,6 +27,7 @@ export default function VideoSession() {
   const socketRef = useRef(null);
   const callRef = useRef(null);
   const localStreamRef = useRef(null);
+  const screenStreamRef = useRef(null);
 
   const [isMuted, setIsMuted] = useState(false);
   const [isCameraOff, setIsCameraOff] = useState(false);
@@ -224,6 +225,7 @@ export default function VideoSession() {
       cancelled = true;
       const stream = localVideoRef.current?.srcObject;
       stream?.getTracks().forEach((track) => track.stop());
+      screenStreamRef.current?.getTracks().forEach((track) => track.stop());
       if (socketRef.current) socketRef.current.close();
       if (peerRef.current) peerRef.current.destroy();
     };
@@ -254,6 +256,29 @@ export default function VideoSession() {
     setIsCameraOff((prev) => !prev);
   };
 
+  const stopScreenShare = () => {
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach((track) => track.stop());
+      screenStreamRef.current = null;
+    }
+    if (screenVideoRef.current) {
+      screenVideoRef.current.srcObject = null;
+    }
+
+    const cameraTrack = localStreamRef.current?.getVideoTracks()[0];
+    const videoSender = callRef.current?.peerConnection
+      ?.getSenders()
+      .find((candidate) => candidate.track?.kind === 'video');
+
+    if (videoSender && cameraTrack) {
+      videoSender.replaceTrack(cameraTrack);
+    }
+    if (localVideoRef.current && localStreamRef.current) {
+      localVideoRef.current.srcObject = localStreamRef.current;
+    }
+    setIsSharingScreen(false);
+  };
+
   const toggleScreenShare = async () => {
     if (!isScreenShareSupported) {
       setConnectionError('Screen sharing is not supported by this mobile browser. Use the laptop for screen sharing.');
@@ -261,33 +286,27 @@ export default function VideoSession() {
     }
 
     if (isSharingScreen) {
-      const cameraStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-      localStreamRef.current = cameraStream;
-      localVideoRef.current.srcObject = cameraStream;
-      if (screenVideoRef.current) screenVideoRef.current.srcObject = null;
-      setIsSharingScreen(false);
+      stopScreenShare();
       return;
     }
 
     try {
       const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
       const screenTrack = screenStream.getVideoTracks()[0];
+      screenStreamRef.current = screenStream;
+
       if (screenVideoRef.current) screenVideoRef.current.srcObject = screenStream;
       setIsSharingScreen(true);
 
-      const sender = callRef.current?.peerConnection?.getSenders().find(
-        (candidate) => candidate.track?.kind === 'video',
-      );
-      if (sender) sender.replaceTrack(screenTrack);
+      const videoSender = callRef.current?.peerConnection
+        ?.getSenders()
+        .find((candidate) => candidate.track?.kind === 'video');
+      if (videoSender && screenTrack) {
+        videoSender.replaceTrack(screenTrack);
+      }
 
       screenTrack.onended = () => {
-        setIsSharingScreen(false);
-        if (screenVideoRef.current) screenVideoRef.current.srcObject = null;
-        navigator.mediaDevices.getUserMedia(mediaConstraints).then((cameraStream) => {
-          localStreamRef.current = cameraStream;
-          localVideoRef.current.srcObject = cameraStream;
-          if (sender) sender.replaceTrack(cameraStream.getVideoTracks()[0]);
-        });
+        stopScreenShare();
       };
     } catch (error) {
       console.error('Screen sharing failed:', error);
@@ -309,6 +328,7 @@ export default function VideoSession() {
 
   const endCall = () => {
     setShowEndCallModal(false);
+    screenStreamRef.current?.getTracks().forEach((track) => track.stop());
     if (callRef.current) callRef.current.close();
     if (peerRef.current) peerRef.current.destroy();
     if (socketRef.current) socketRef.current.close();
@@ -342,7 +362,7 @@ export default function VideoSession() {
                 autoPlay
                 playsInline
                 volume={1}
-                className={`${isSharingScreen ? 'hidden' : 'block'} h-[560px] w-full object-cover`}
+                className={`${isSharingScreen ? 'pointer-events-none absolute opacity-0' : 'block'} h-[560px] w-full object-cover`}
               />
               <video
                 ref={screenVideoRef}
