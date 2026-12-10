@@ -1,0 +1,10 @@
+entrypoint = "start-replit.sh"
+run = "bash start-replit.sh"
+modules = ["python-3.11", "nodejs-20"]
+
+[nix]
+channel = "stable-24_05"
+
+[deployment]
+run = ["bash", "start-replit.sh"]
+deploymentTarget = "cloudrun"
