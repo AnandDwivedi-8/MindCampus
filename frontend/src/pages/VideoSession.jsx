@@ -4,6 +4,21 @@ import Peer from 'peerjs';
 import { Camera, CameraOff, MessageSquareText, Mic, MicOff, MonitorUp, PhoneOff, NotebookPen, Users } from 'lucide-react';
 import api from '../services/api';
 
+const ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  {
+    urls: 'turn:free.expressturn.com:3478',
+    username: '000000002112542407',
+    credential: '8JQvwfAEtWgo+uq7+DGBR3Jr/rk=',
+  },
+  {
+    urls: 'turn:free.expressturn.com:3478?transport=tcp',
+    username: '000000002112542407',
+    credential: '8JQvwfAEtWgo+uq7+DGBR3Jr/rk=',
+  },
+];
+
 const mediaConstraints = {
   video: true,
   audio: {
@@ -99,12 +114,7 @@ export default function VideoSession() {
 
       setIsScreenShareSupported(typeof navigator.mediaDevices.getDisplayMedia === 'function');
       const currentPeer = new Peer({
-        config: {
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' },
-          ],
-        },
+        config: { iceServers: ICE_SERVERS },
       });
       peerRef.current = currentPeer;
       const ws = new WebSocket(
@@ -115,11 +125,20 @@ export default function VideoSession() {
       let peerIsOpen = false;
       const remotePeerIds = new Set();
       const announcedPeers = new Set();
+      const pendingCalls = [];
 
       const announcePeer = () => {
         if (peerIsOpen && localStream && ws.readyState === WebSocket.OPEN) {
           ws.send(JSON.stringify({ type: 'peer-id', peerId: currentPeer.id }));
         }
+      };
+
+      const answerCall = (call) => {
+        call.answer(localStream);
+        call.on('stream', (remoteStream) => {
+          attachRemoteStream(remoteStream);
+        });
+        callRef.current = call;
       };
 
       const callPeer = (remotePeerId) => {
@@ -132,7 +151,7 @@ export default function VideoSession() {
         callRef.current = call;
       };
 
-      currentPeer.on('open', (id) => {
+      currentPeer.on('open', () => {
         if (cancelled) return;
         peerIsOpen = true;
         setConnectionStatus('Waiting for the other participant...');
@@ -147,12 +166,11 @@ export default function VideoSession() {
       });
 
       currentPeer.on('call', (call) => {
-        if (!localStream) return;
-        call.answer(localStream);
-        call.on('stream', (remoteStream) => {
-          attachRemoteStream(remoteStream);
-        });
-        callRef.current = call;
+        if (!localStream) {
+          pendingCalls.push(call);
+          return;
+        }
+        answerCall(call);
       });
 
       ws.onopen = announcePeer;
@@ -181,20 +199,6 @@ export default function VideoSession() {
 
         if (payload.type === 'chat') {
           setMessages((prev) => [...prev, { id: Date.now(), sender: 'remote', text: payload.message }]);
-          return;
-        }
-
-        if (payload.type === 'call') {
-          const remotePeerId = payload.peerId;
-          navigator.mediaDevices.getUserMedia(mediaConstraints).then((stream) => {
-            localStreamRef.current = stream;
-            localVideoRef.current.srcObject = stream;
-            const call = currentPeer.call(remotePeerId, stream);
-            call.on('stream', (remoteStream) => {
-              attachRemoteStream(remoteStream);
-            });
-            callRef.current = call;
-          });
         }
       };
 
@@ -205,7 +209,10 @@ export default function VideoSession() {
         }
         localStream = stream;
         localStreamRef.current = stream;
-        localVideoRef.current.srcObject = stream;
+        if (localVideoRef.current) localVideoRef.current.srcObject = stream;
+        while (pendingCalls.length > 0) {
+          answerCall(pendingCalls.shift());
+        }
         announcePeer();
         remotePeerIds.forEach(callPeer);
       }).catch((error) => {
