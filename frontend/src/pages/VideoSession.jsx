@@ -114,7 +114,10 @@ export default function VideoSession() {
 
       setIsScreenShareSupported(typeof navigator.mediaDevices.getDisplayMedia === 'function');
       const currentPeer = new Peer({
-        config: { iceServers: ICE_SERVERS },
+        config: {
+          iceServers: ICE_SERVERS,
+          iceTransportPolicy: 'relay',
+        },
       });
       peerRef.current = currentPeer;
       const ws = new WebSocket(
