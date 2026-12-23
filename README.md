@@ -1,6 +1,6 @@
 # MindCampus 
 
-**MindCampus AI** is a full-stack campus mental wellness platform designed to give students accessible, stigma-free support—combining Gemini-powered AI chat with crisis detection, counsellor booking, an anonymous community feed, curated mental health resources, and real-time WebRTC video consultations.
+**MindCampus** is a full-stack campus mental wellness platform designed to give students accessible, stigma-free support—combining Gemini-powered AI chat with crisis detection, counsellor booking, an anonymous community feed, curated mental health resources, and real-time WebRTC video consultations.
 
 **Live Demo:** https://mindcampus.onrender.com  
 **Health Check:** https://mindcampus.onrender.com/health  
@@ -115,4 +115,4 @@ FastAPI serves both the `/api/v1/` backend and the built React SPA (`frontend/di
 
 ## Disclaimer
 
-MindCampus AI provides supportive guidance and wellness resources and is **not** a substitute for professional medical or psychiatric care. In an emergency, contact your local crisis helpline or emergency services.
+MindCampus provides supportive guidance and wellness resources and is **not** a substitute for professional medical or psychiatric care. In an emergency, contact your local crisis helpline or emergency services.
