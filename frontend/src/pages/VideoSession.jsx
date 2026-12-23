@@ -11,17 +11,17 @@ const ICE_SERVERS = [
   { urls: 'stun:stun1.l.google.com:19302' },
   ...(TURN_USERNAME && TURN_PASSWORD
     ? [
-  {
-    urls: 'turn:free.expressturn.com:3478',
+        {
+          urls: 'turn:free.expressturn.com:3478',
           username: TURN_USERNAME,
           credential: TURN_PASSWORD,
-  },
-  {
-    urls: 'turn:free.expressturn.com:3478?transport=tcp',
+        },
+        {
+          urls: 'turn:free.expressturn.com:3478?transport=tcp',
           username: TURN_USERNAME,
           credential: TURN_PASSWORD,
-  },
-]
+        },
+      ]
     : []),
 ];
 
@@ -30,7 +30,7 @@ const mediaConstraints = {
   audio: {
     echoCancellation: true,
     noiseSuppression: true,
-    autoGainControl: true,
+    autoGainControl: false,
     channelCount: 1,
   },
 };
@@ -76,7 +76,10 @@ export default function VideoSession() {
     stream.getAudioTracks().forEach((track) => {
       track.enabled = true;
     });
-    video.srcObject = stream;
+    if (video.srcObject !== stream) {
+      video.srcObject = stream;
+    }
+    video.volume = 1;
     video.play().catch(() => {
       setConnectionError('Tap Mute or Unmute once to enable call audio on this device.');
     });
@@ -143,6 +146,9 @@ export default function VideoSession() {
       };
 
       const answerCall = (call) => {
+        if (callRef.current && callRef.current !== call) {
+          callRef.current.close();
+        }
         call.answer(localStream);
         call.on('stream', (remoteStream) => {
           attachRemoteStream(remoteStream);
@@ -151,8 +157,14 @@ export default function VideoSession() {
       };
 
       const callPeer = (remotePeerId) => {
-        if (!localStream || remotePeerId === currentPeer.id || announcedPeers.has(remotePeerId)) return;
+        if (
+          !localStream ||
+          remotePeerId === currentPeer.id ||
+          announcedPeers.has(remotePeerId) ||
+          currentPeer.id > remotePeerId
+        ) return;
         announcedPeers.add(remotePeerId);
+        if (callRef.current) callRef.current.close();
         const call = currentPeer.call(remotePeerId, localStream);
         call.on('stream', (remoteStream) => {
           attachRemoteStream(remoteStream);
@@ -260,6 +272,12 @@ export default function VideoSession() {
     audioTracks.forEach((track) => {
       track.enabled = !nextMuted;
     });
+    const audioSender = callRef.current?.peerConnection
+      ?.getSenders()
+      .find((sender) => sender.track?.kind === 'audio');
+    if (audioSender?.track) {
+      audioSender.track.enabled = !nextMuted;
+    }
     setIsMuted(nextMuted);
   };
 
@@ -377,7 +395,6 @@ export default function VideoSession() {
                 ref={remoteVideoRef}
                 autoPlay
                 playsInline
-                volume={1}
                 className={`${isSharingScreen ? 'pointer-events-none absolute opacity-0' : 'block'} h-[560px] w-full object-cover`}
               />
               <video
