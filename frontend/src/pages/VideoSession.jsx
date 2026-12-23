@@ -4,19 +4,25 @@ import Peer from 'peerjs';
 import { Camera, CameraOff, MessageSquareText, Mic, MicOff, MonitorUp, PhoneOff, NotebookPen, Users } from 'lucide-react';
 import api from '../services/api';
 
+const TURN_USERNAME = import.meta.env.VITE_TURN_USERNAME;
+const TURN_PASSWORD = import.meta.env.VITE_TURN_PASSWORD;
 const ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
+  ...(TURN_USERNAME && TURN_PASSWORD
+    ? [
   {
     urls: 'turn:free.expressturn.com:3478',
-    username: '000000002112542407',
-    credential: '8JQvwfAEtWgo+uq7+DGBR3Jr/rk=',
+          username: TURN_USERNAME,
+          credential: TURN_PASSWORD,
   },
   {
     urls: 'turn:free.expressturn.com:3478?transport=tcp',
-    username: '000000002112542407',
-    credential: '8JQvwfAEtWgo+uq7+DGBR3Jr/rk=',
+          username: TURN_USERNAME,
+          credential: TURN_PASSWORD,
   },
+]
+    : []),
 ];
 
 const mediaConstraints = {
