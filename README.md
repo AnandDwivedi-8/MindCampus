@@ -1,4 +1,4 @@
-# MindCampus AI
+# MindCampus 
 
 **MindCampus AI** is a full-stack campus mental wellness platform designed to give students accessible, stigma-free support—combining Gemini-powered AI chat with crisis detection, counsellor booking, an anonymous community feed, curated mental health resources, and real-time WebRTC video consultations.
 
