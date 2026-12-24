@@ -4,9 +4,7 @@
 
 **Live Demo:** https://mindcampus.onrender.com 
 
-**Project's Demo Video** 
-
-Link : https://drive.google.com/file/d/1d0v5fEadmCRIKXU21_v8whoiTvxy7bVM/view?usp=sharing
+**Project's Demo Video Link :** https://drive.google.com/file/d/1d0v5fEadmCRIKXU21_v8whoiTvxy7bVM/view?usp=sharing
 
 **Health Check:** https://mindcampus.onrender.com/health  
 
