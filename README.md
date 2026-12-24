@@ -3,9 +3,12 @@
 **MindCampus** is a full-stack campus mental wellness platform designed to give students accessible, stigma-free support—combining Gemini-powered AI chat with crisis detection, counsellor booking, an anonymous community feed, curated mental health resources, and real-time WebRTC video consultations.
 
 **Live Demo:** https://mindcampus.onrender.com 
+
 **Project's Demo Video**
 Link : https://drive.google.com/file/d/1d0v5fEadmCRIKXU21_v8whoiTvxy7bVM/view?usp=sharing
+
 **Health Check:** https://mindcampus.onrender.com/health  
+
 **API Docs (Swagger):** https://mindcampus.onrender.com/docs
 
 ## Key Features
