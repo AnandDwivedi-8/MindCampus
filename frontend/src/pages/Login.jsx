@@ -92,7 +92,7 @@ export default function Login() {
           <p className="mt-2 text-sm text-slate-300">Wellness support for every step</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form key={mode} onSubmit={handleSubmit} autoComplete={mode === 'signup' ? 'off' : 'on'} className="space-y-5">
           {mode === 'signup' && (
             <>
               <div className="relative">
@@ -105,6 +105,7 @@ export default function Login() {
                   placeholder="Full name"
                   minLength={2}
                   maxLength={100}
+                  autoComplete="name"
                   required
                   className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
                 />
@@ -148,6 +149,7 @@ export default function Login() {
               value={form.email}
               onChange={handleChange}
               placeholder="Email address"
+              autoComplete={mode === 'signup' ? 'off' : 'email'}
               required
               className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
             />
@@ -163,6 +165,7 @@ export default function Login() {
               placeholder="Password"
               minLength={8}
               maxLength={72}
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               required
               className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
             />
@@ -197,6 +200,13 @@ export default function Login() {
           type="button"
           onClick={() => {
             setMode(mode === 'login' ? 'signup' : 'login');
+            setForm({
+              fullName: '',
+              email: '',
+              password: '',
+              role: 'student',
+              specialization: '',
+            });
             setError('');
           }}
           className="mt-5 w-full text-center text-sm text-sky-300 hover:text-sky-200"
