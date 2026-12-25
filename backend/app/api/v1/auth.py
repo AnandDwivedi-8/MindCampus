@@ -26,11 +26,20 @@ def signup(user: UserCreate, db: Session = Depends(get_db)) -> User:
             detail="Email already registered.",
         )
 
+    if user.role not in {UserRole.STUDENT, UserRole.COUNSELLOR}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid role selected.",
+        )
+
+    specialization = user.specialization.strip() if user.specialization else None
+
     db_user = User(
         email=user.email,
         hashed_password=get_password_hash(user.password),
         full_name=user.full_name,
-        role=UserRole.STUDENT,
+        role=user.role,
+        specialization=specialization if user.role == UserRole.COUNSELLOR else None,
     )
     db.add(db_user)
     db.commit()

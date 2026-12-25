@@ -16,6 +16,8 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=72)
     full_name: str = Field(min_length=2, max_length=100)
+    role: UserRole = UserRole.STUDENT
+    specialization: str | None = Field(default=None, max_length=120)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -33,6 +35,7 @@ class UserCreate(BaseModel):
         if len(normalized) < 2:
             raise ValueError("Full name must contain at least two characters.")
         return normalized
+
 
 class UserResponse(BaseModel):
     id: int

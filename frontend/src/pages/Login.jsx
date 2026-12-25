@@ -12,6 +12,8 @@ export default function Login() {
     fullName: '',
     email: '',
     password: '',
+    role: 'student',
+    specialization: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -63,6 +65,8 @@ export default function Login() {
           full_name: form.fullName,
           email: form.email,
           password: form.password,
+          role: form.role,
+          specialization: form.role === 'counsellor' ? form.specialization : null,
         });
         setToast({ type: 'success', message: 'Account created successfully.' });
         navigate(authenticatedUser.role === 'student' ? '/chat' : '/counsellor-dashboard');
@@ -88,29 +92,54 @@ export default function Login() {
           <p className="mt-2 text-sm text-slate-300">Wellness support for every step</p>
         </div>
 
-        {mode === 'signup' && (
-          <>
-            <div className="relative mb-3">
-              <UserRound className="pointer-events-none absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
-              <input
-                type="text"
-                name="fullName"
-                value={form.fullName}
-                onChange={handleChange}
-                placeholder="Full name"
-                minLength={2}
-                maxLength={100}
-                required
-                className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
-              />
-            </div>
-            <p className="mb-5 text-xs text-slate-400">
-              Student accounts are self-serve. Counsellor accounts are provisioned by administrators.
-            </p>
-          </>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-5">
+          {mode === 'signup' && (
+            <>
+              <div className="relative">
+                <UserRound className="pointer-events-none absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
+                <input
+                  type="text"
+                  name="fullName"
+                  value={form.fullName}
+                  onChange={handleChange}
+                  placeholder="Full name"
+                  minLength={2}
+                  maxLength={100}
+                  required
+                  className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-300">Account type</label>
+                <select
+                  name="role"
+                  value={form.role}
+                  onChange={handleChange}
+                  className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 px-4 py-3 text-sm text-white focus:border-blue-400 focus:outline-none"
+                >
+                  <option value="student">Student</option>
+                  <option value="counsellor">Counsellor</option>
+                </select>
+              </div>
+
+              {form.role === 'counsellor' && (
+                <div>
+                  <input
+                    type="text"
+                    name="specialization"
+                    value={form.specialization}
+                    onChange={handleChange}
+                    placeholder="Specialization (e.g., Anxiety & Academic Burnout)"
+                    maxLength={120}
+                    required
+                    className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
+                  />
+                </div>
+              )}
+            </>
+          )}
+
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
             <input
@@ -153,7 +182,7 @@ export default function Login() {
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Signing in...
+                {mode === 'signup' ? 'Creating account...' : 'Signing in...'}
               </>
             ) : (
               <>
