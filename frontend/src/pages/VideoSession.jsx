@@ -213,7 +213,11 @@ export default function VideoSession() {
         }
 
         if (payload.type === 'peer-id' && payload.peerId) {
+          const isNewPeer = !remotePeerIds.has(payload.peerId);
           remotePeerIds.add(payload.peerId);
+          if (isNewPeer) {
+            announcePeer();
+          }
           callPeer(payload.peerId);
           return;
         }
