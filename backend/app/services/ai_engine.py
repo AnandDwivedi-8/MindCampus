@@ -11,7 +11,8 @@ load_dotenv()
 MAX_RESPONSE_CHARS = 1200
 MAX_CONTEXT_MESSAGES = 6
 MAX_CONTEXT_CHARS = 3000
-DEFAULT_GEMINI_TIMEOUT_SECONDS = 45.0
+MAX_OUTPUT_TOKENS = 350
+DEFAULT_GEMINI_TIMEOUT_SECONDS = 12.0
 DEFAULT_GEMINI_MODELS = (
     "gemini-3.1-flash-lite",
     "gemini-3.5-flash-lite",
@@ -178,7 +179,9 @@ async def generate_cbt_response(
         )
     except ValueError:
         timeout_seconds = DEFAULT_GEMINI_TIMEOUT_SECONDS
-        print("[AI ENGINE] Invalid GEMINI_TIMEOUT_SECONDS; using 45 seconds.")
+        print(
+            f"[AI ENGINE] Invalid GEMINI_TIMEOUT_SECONDS; using {DEFAULT_GEMINI_TIMEOUT_SECONDS:.0f} seconds."
+        )
     try:
         async with genai.Client(
             api_key=api_key,
@@ -189,6 +192,9 @@ async def generate_cbt_response(
                     response = await client.models.generate_content(
                         model=model,
                         contents=prompt,
+                        config=types.GenerateContentConfig(
+                            max_output_tokens=MAX_OUTPUT_TOKENS,
+                        ),
                     )
                     if response and response.text:
                         return _validated_response(response.text, fallback)

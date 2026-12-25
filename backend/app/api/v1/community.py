@@ -22,16 +22,27 @@ def get_community_posts(
         .limit(limit)
         .all()
     )
+    post_ids = [post.id for post in posts]
+    liked_post_ids = (
+        {
+            row.post_id
+            for row in db.query(CommunityPostLike.post_id)
+            .filter(
+                CommunityPostLike.user_id == current_user.id,
+                CommunityPostLike.post_id.in_(post_ids),
+            )
+            .all()
+        }
+        if post_ids
+        else set()
+    )
     return [
         {
             "id": post.id,
             "content": post.content,
             "mood_tag": post.mood_tag,
             "likes": post.likes,
-            "liked_by_me": db.query(CommunityPostLike).filter(
-                CommunityPostLike.post_id == post.id,
-                CommunityPostLike.user_id == current_user.id,
-            ).first() is not None,
+            "liked_by_me": post.id in liked_post_ids,
             "is_mine": post.author_id == current_user.id,
             "created_at": post.created_at.isoformat(),
         }
